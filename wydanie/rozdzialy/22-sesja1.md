@@ -174,4 +174,10 @@ W połowie zdania Lily Pad milknie. Z głośników płyną trzy tony, ale tym ra
 Na środku stołu stoi doniczka, którą ktoś przed chwilą podlał. Nikt nie wie, że to ostatnie zebranie Kręgu, przy którym w Stajni 97 nie było przemocy.
 :::
 
+::: side player Tally Mark · Autunite
+Jeśli Autunite się zgodzi, gra **Tally Mark** jako gościnna rola: jej głos z interkomu kończy sesję 1, a w sesji 2 prowadzi pertraktacje. Instrukcja roli po angielsku: `content/05-dla-mg/Tally Mark - role brief (EN).md`.
+:::
+
+**Wariant z Tally Mark.** Zamiast inżyniera odzywa się ona, z pomieszczenia kontroli Wrót: „Dobry wieczór, Ogrody. Liczyłam was z tunelu — słychać was przez ściany. Macie decyzję do podjęcia i poczekam dokładnie tyle, ile to potrwa. Ani minuty dłużej. Obcych przyprowadźcie. Szkoda by było, gdybym musiała po nich przyjść.” Sesja kończy się na jej słowach.
+
 **Notka MG.** Koniec sesji. Broń drużyny leży w szafce przy Wrotach, poziom niżej — dokładnie tam, gdzie zaraz wejdzie gang.

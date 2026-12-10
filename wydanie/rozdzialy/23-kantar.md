@@ -22,6 +22,10 @@ Popielata klacz w kamizelce najemnika nie podnosi broni. W bladej poświacie jej
 Tally Mark liczy w księdze jak Gunther. „Sztuka”, „należność” — ten język zna z Igły.
 :::
 
+::: side player Gra ją Autunite?
+Propozycja: Tally Mark jako gościnna rola Autunite (cliffhanger sesji 1, pertraktacje w sesji 2). Walkę gangu prowadzi MG. Instrukcja roli po angielsku, bez sekretów postaci graczy: `content/05-dla-mg/Tally Mark - role brief (EN).md`.
+:::
+
 **Notka MG.** Linia przewodnia Tally Mark: wszystko jest rachunkiem. Jako jednorożec może jednocześnie trzymać księgę i pistolet, więc szybko stanie się celem strzelców drużyny — dlatego trzyma się z tyłu.
 
 ## Wygląd gangu
