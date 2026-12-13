@@ -173,7 +173,7 @@ function isoLokalny(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
-class Sesja {
+export class Sesja {
   constructor(kanal, folder, zgody) {
     this.kanal = kanal; this.guild = kanal.guild; this.zgody = zgody;
     this.pominieci = new Map();   // userId → {etykieta, powod}
@@ -193,9 +193,13 @@ class Sesja {
       channelId: this.kanal.id, guildId: this.guild.id,
       adapterCreator: this.guild.voiceAdapterCreator, selfDeaf: false, selfMute: true,
     });
-    let bledyDave = 0;
+    // błędy odszyfrowania (DAVE) — zliczane i zgłaszane co minutę, nie ucinane po kilku liniach
+    this.dave = { ile: 0, ostatni: "" };
+    let pierwsze = 0;
     this.conn.on("debug", (m) => {
-      if (/decrypt/i.test(m) && bledyDave++ < 20) log(`[voice] ${m}`);
+      if (!/decrypt|transition|dave/i.test(m)) return;
+      if (/decrypt/i.test(m)) { this.dave.ile++; this.dave.ostatni = m; }
+      if (pierwsze++ < 10 || /transition|reinitiali/i.test(m)) log(`[voice] ${m}`);
     });
     this.conn.on(VoiceConnectionStatus.Disconnected, async () => {
       try {
@@ -203,7 +207,8 @@ class Sesja {
           entersState(this.conn, VoiceConnectionStatus.Signalling, 5000),
           entersState(this.conn, VoiceConnectionStatus.Connecting, 5000),
         ]);
-        log("Połączenie głosowe wznowione.");
+        log("Połączenie głosowe wznowione — podłączam ścieżki od nowa, jeśli któraś się zerwała.");
+        for (const [uid, v] of this.sciezki) if (v) this.podlacz(uid, v);
       } catch {
         log("Bot został rozłączony z kanału — zamykam nagranie.");
         this.stop();
@@ -211,8 +216,13 @@ class Sesja {
     });
     await entersState(this.conn, VoiceConnectionStatus.Ready, 30000);
     this.dekoduj = dekoder;
-    this.conn.receiver.speaking.on("start", (uid) => this.subskrybuj(uid).catch((e) => log(`Błąd ścieżki ${uid}: ${e.message}`)));
+    this.conn.receiver.speaking.on("start", (uid) => {
+      const v = this.sciezki.get(uid);
+      if (v) { v.mowiOd = Date.now(); if (!v.strumien && !v.wylaczona) this.podlacz(uid, v); return; }
+      this.subskrybuj(uid).catch((e) => log(`Błąd ścieżki ${uid}: ${e.message}`));
+    });
     this.timer = setInterval(() => this.poziomy(), 500);
+    this.timerRaport = setInterval(() => this.raport(), 60000);
     wyslij({ zdarzenie: "start", katalog: this.katalog, kanal: this.kanal.name, serwer: this.guild.name });
     log(`Nagrywam kanał „${this.kanal.name}” (${this.guild.name}) do ${this.katalog}`);
   }
@@ -233,17 +243,60 @@ class Sesja {
       return;
     }
     const sc = new Sciezka(path.join(this.katalog, `${uid}.wav`), this.t0);
-    this.sciezki.set(uid, { sciezka: sc, meta });
+    const v = { sciezka: sc, meta, dekoduj: this.dekoduj(), strumien: null, pakiety: 0, pakietyMin: 0, zerwania: 0,
+                bledyOpus: 0, ostatniPakiet: Date.now(), mowiOd: Date.now(), ostrzezono: false };
+    this.sciezki.set(uid, v);
     this.meta.sciezki.push(meta); this.zapiszMeta();
-    const dekoduj = this.dekoduj();
-    const strumien = this.conn.receiver.subscribe(uid, { end: { behavior: EndBehaviorType.Manual } });
-    let bledy = 0;
-    strumien.on("data", (pakiet) => {
-      try { sc.blokStereo(dekoduj(pakiet)); } catch (e) { if (bledy++ < 5) log(`Uszkodzony pakiet od ${meta.etykieta}: ${e.message}`); }
-    });
-    strumien.on("error", (e) => log(`Strumień ${meta.etykieta}: ${e.message}`));
-    this.sciezki.get(uid).strumien = strumien;
     log(`● nowa ścieżka: ${meta.etykieta} (${meta.uzytkownik}, ID ${uid}) — ${powod}`);
+    this.podlacz(uid, v);
+  }
+  /** Subskrypcja dźwięku osoby. @discordjs/voice niszczy strumień przy pierwszym pakiecie, którego nie umie
+   *  odszyfrować (np. przy zmianie kluczy DAVE, gdy ktoś wchodzi/wychodzi) — wtedy podłączamy go od nowa,
+   *  do tego samego pliku. Bez tego ścieżka milkła na resztę sesji. */
+  podlacz(uid, v) {
+    if (this.zatrzymana || v.wylaczona || v.strumien) return;
+    const strumien = this.conn.receiver.subscribe(uid, { end: { behavior: EndBehaviorType.Manual } });
+    v.strumien = strumien;
+    let blad = "";
+    strumien.on("data", (pakiet) => {
+      v.pakiety++; v.pakietyMin++; v.ostatniPakiet = Date.now(); v.ostrzezono = false;
+      try { v.sciezka.blokStereo(v.dekoduj(pakiet)); } catch (e) {
+        if (v.bledyOpus++ < 5) log(`Uszkodzony pakiet od ${v.meta.etykieta}: ${e.message}`);
+        if (v.bledyOpus === 200) { v.dekoduj = this.dekoduj(); log(`Nowy dekoder Opus dla ${v.meta.etykieta}.`); }
+      }
+    });
+    strumien.on("error", (e) => { blad = e.message; });
+    strumien.once("close", () => {
+      if (v.strumien === strumien) v.strumien = null;
+      if (this.zatrzymana || v.wylaczona) return;
+      v.zerwania++;
+      if (v.zerwania <= 20 || v.zerwania % 50 === 0)
+        log(`↻ ${v.meta.etykieta}: strumień zerwany${blad ? ` (${blad})` : ""} — podłączam ponownie (raz ${v.zerwania}).`);
+      setTimeout(() => this.podlacz(uid, v), 300);
+    });
+  }
+  /** Co minutę: ile pakietów przyszło od kogo; ostrzeżenie, gdy ktoś mówi, a dźwięk nie dochodzi. */
+  raport() {
+    const czesci = [];
+    for (const [uid, v] of this.sciezki) {
+      if (!v || v.wylaczona) continue;
+      czesci.push(`${v.meta.etykieta} ${v.pakietyMin}`);
+      v.pakietyMin = 0;
+      const mowi = this.conn?.receiver?.speaking?.users?.has(uid) || Date.now() - v.mowiOd < 60000;
+      if (mowi && Date.now() - v.ostatniPakiet > 30000 && !v.ostrzezono) {
+        v.ostrzezono = true;
+        if (!v.strumien) this.podlacz(uid, v);
+        wyslij({ zdarzenie: "cisza", kto: v.meta.etykieta });
+        log(`⚠ ${v.meta.etykieta} mówi, ale od ${Math.round((Date.now() - v.ostatniPakiet) / 1000)} s nie dochodzi dźwięk ` +
+            `(strumień ${v.strumien ? "podłączony" : "odłączony"}, zerwań: ${v.zerwania}).`);
+      }
+    }
+    const dave = this.dave?.ile ? ` · błędy odszyfrowania: ${this.dave.ile} (ostatni: ${this.dave.ostatni})` : "";
+    if (this.dave) this.dave.ile = 0;
+    log(`Pakiety w ostatniej minucie (50 ≈ 1 s mowy): ${czesci.join(", ") || "—"}${dave}`);
+    this.meta.statystyka = Object.fromEntries([...this.sciezki.values()].filter(Boolean)
+      .map((v) => [v.meta.etykieta, { pakiety: v.pakiety, zerwania: v.zerwania }]));
+    this.zapiszMeta();
   }
   /** Nowa lista zgód w trakcie sesji: kto stracił zgodę — przestaje być nagrywany; pominięci są oceniani od nowa. */
   zmienZgody(zgody) {
@@ -255,6 +308,7 @@ class Sesja {
       if (!wolno) {
         v.wylaczona = true;
         try { v.strumien?.destroy(); } catch {}
+        v.strumien = null;
         this.conn?.receiver?.subscriptions?.delete?.(uid);
         v.meta.przerwana = isoLokalny(); this.zapiszMeta();
         wyslij({ zdarzenie: "pominiety", kto: v.meta.etykieta, uzytkownik: v.meta.uzytkownik, id: uid, powod });
@@ -272,7 +326,8 @@ class Sesja {
   stop() {
     if (this.zatrzymana) return;
     this.zatrzymana = true;
-    clearInterval(this.timer);
+    clearInterval(this.timer); clearInterval(this.timerRaport);
+    try { this.raport(); } catch {}
     for (const v of this.sciezki.values()) if (v) v.sciezka.zamknij();
     this.meta.koniec = isoLokalny(); this.zapiszMeta();
     try { this.conn?.destroy(); } catch {}

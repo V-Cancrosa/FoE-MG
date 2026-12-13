@@ -153,7 +153,11 @@ Linux/macOS: działa minimalnie (sounddevice; Linux potrzebuje `libportaudio2`, 
 - **Bot: „Brak tokenu”** — wklej token i kliknij Zapisz token.
 - **Bot nie widzi serwera** — nie został zaproszony (krok 4).
 - **„Nie wiem, który kanał nagrać”** — wejdź na kanał głosowy i wpisz swoją nazwę w „MG na Discordzie”, albo użyj `/nagrywaj`.
-- **Pusta ścieżka gracza w trybie bota** — problem z odszyfrowaniem (log okna pokazuje `[voice] … decrypt`). Zgłoś log; nagrywaj lokalnie.
+- **Ścieżka gracza milknie po kilku minutach (tryb bota)** — naprawione 13.12.2026: biblioteka zamykała strumień przy pierwszym
+  pakiecie, którego nie umiała odszyfrować (zmiana kluczy DAVE, gdy ktoś wchodzi lub wychodzi), a bot go nie wznawiał.
+  Teraz podłącza go od nowa (log: `↻ … strumień zerwany — podłączam ponownie`). Co minutę log pokazuje
+  `Pakiety w ostatniej minucie: …` (ok. 50 na sekundę mowy) i ostrzega `⚠ X mówi, ale … nie dochodzi dźwięk`.
+  Jeśli ostrzeżenie się powtarza — zgłoś log z liniami `[bot]` i `[voice]`; zapasowy mikrofon lokalny nagrywa MG niezależnie.
 - **CUDA nie działa, liczy na procesorze** — uruchom `instaluj.bat` jeszcze raz (zaznacz kartę NVIDIA), zaktualizuj sterownik.
   Krok *Sprawdzenie* w instalatorze mówi wprost, czy karta jest widoczna.
 - **Powtarzające się zdania w ciszy** — typowa wpadka whispera; VAD mocno to ogranicza. Zgłoś fragment.
