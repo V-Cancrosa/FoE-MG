@@ -22,6 +22,18 @@ Kiedy ruszyłeś ścieżką za osadę, stanął ci na drodze na wysokości oczu.
 >
 > Raz już stanąłeś między wilkiem a źrebięciem. Dlatego to ogłoszenie wisiało tam, gdzie ty. Nie wysłałbym tam nikogo innego.”
 
-<!-- Pytania Uriela i odpowiedzi — do uzupełnienia, gdy MG przypomni sobie, o co zychu pytał. -->
+Zapytałeś, kim jest.
 
-Bot zgasł w pół zdania. Wrócił DJ Pon-3, jakby nic się nie stało, i kula odleciała.
+> „Kimś, kto obserwuje.”
+
+Zapytałeś, skąd wie o stodole i o tym, że Stajnia się otwiera.
+
+> „Wiem dużo rzeczy. Takich, które się dzieją, i takich, które już się działy.”
+
+Zapytałeś, po co ty tam.
+
+> „Żeby te dzieci przeżyły pierwszy tydzień. A w zamian, kiedyś, zapytasz mnie o coś, na co nikt inny nie zna odpowiedzi. I odpowiem.”
+
+Bot zgasł. Wrócił DJ Pon-3, jakby nic się nie stało, i kula odleciała.
+
+*Obietnica Obserwatora czeka: jedno pytanie, na które nikt inny nie zna odpowiedzi. Jeszcze go nie zadałeś.*

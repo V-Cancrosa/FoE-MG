@@ -96,7 +96,7 @@ Dezerterem może być tylko Szpon. W księdze Uriel jest **stratą, której Gunt
 
 <div class="clear"></div>
 
-## Sesja 0,5: Obserwator (do zagrania)
+## Sesja 0,5: Obserwator (zagrane, jak w planie)
 
 *Kilkanaście minut przed wyprawą do stodoły; można połączyć z wydaniem ekwipunku i Named Weapon (katana).* Ostatni dzień w osadzie, gdzie Uriela poskładali.
 
@@ -134,6 +134,10 @@ Bot gaśnie w pół zdania albo po pytaniu Uriela. Wraca DJ Pon-3, jakby nic si�
 - Obserwator **obiecał odpowiedź** na jedno pytanie — zapisz.
 - Przyznał, że **nie widzi wszystkiego** — gracze mogą kiedyś wiedzieć więcej od niego.
 - Kto jeszcze widział ogłoszenie i pytał, kto płaci?
+:::
+
+::: side player Zagrane · pytania
+Uriel zapytał: **kim jest** → „Kimś, kto obserwuje”; **skąd wie** o stodole i otwarciu → „Wiem dużo rzeczy, które się dzieją lub działy”; **po co ja tam** → „Żeby te dzieci przeżyły pierwszy tydzień” + obietnica odpowiedzi na jedno pytanie. **Pytania z obietnicy jeszcze nie zadał.**
 :::
 
 | Gdy Uriel zapyta… | Odpowiedź (A albo B) |
